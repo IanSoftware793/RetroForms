@@ -1,4 +1,4 @@
-<img width="153" height="109" alt="image" src="https://github.com/user-attachments/assets/21f65869-fefd-447f-a847-ad7c102001fa" />
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/28db96bd-050f-46fd-ac41-50a8762b1c99" />
 
 A collection of classic Windows Forms controls inspired by Windows 3.1, Windows 95, Windows 98, Windows 2000, Windows ME and Windows XP.
 
