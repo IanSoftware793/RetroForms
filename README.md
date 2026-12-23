@@ -6,7 +6,7 @@ A collection of classic Windows Forms controls inspired by Windows 3.1, Windows 
 
 RetroForms provides retro Windows-inspired styling for Windows Forms controls.
 
-### 1. Select a Theme (Find Windows (OS)
+### 1. Select a Theme
 
 ```vb
 Imports System.Drawing
