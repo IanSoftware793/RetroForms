@@ -1,4 +1,4 @@
-# Windows-95-Forms
+# RetroForms
 Use the style of the 1995 or 1998.
 
 Win95Theme.vb: Class Theme.
