@@ -1,3 +1,5 @@
+<img width="153" height="109" alt="image" src="https://github.com/user-attachments/assets/21f65869-fefd-447f-a847-ad7c102001fa" />
+
 # RetroForms
 A collection of classic Windows Forms controls inspired by Windows 3.1, Windows 95, Windows 98, Windows 2000, Windows ME and Windows XP.
 
