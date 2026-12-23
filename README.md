@@ -18,7 +18,6 @@ Available themes:
 - Windows 2000
 - Windows 7
 - Windows Vista
-- Windows XP
 
 ## 2. Supported UI Objects
 
