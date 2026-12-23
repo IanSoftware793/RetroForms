@@ -6,11 +6,47 @@ A collection of classic Windows Forms controls inspired by Windows 3.1, Windows 
 
 RetroForms provides retro Windows-inspired styling for Windows Forms controls.
 
-### 1. Select a Theme
+### 1. Select a Theme (Find Windows (OS)
 
 ```vb
-RetroTheme.Current = RetroTheme.Style.Windows7
-RetroTheme.Apply(Me)
+Imports System.Drawing
+Imports System.Windows.Forms
+
+Public Class Form1
+
+    Private Sub Form1_Load(
+        sender As Object,
+        e As EventArgs
+    ) Handles MyBase.Load
+
+        Me.Text = "RetroForms Application"
+        Me.BackColor = Theme.Background
+        Me.Font = Theme.DefaultFont
+        Me.StartPosition = FormStartPosition.CenterScreen
+        Me.ClientSize = New Size(640, 400)
+
+        Dim btn As New ButtonTheme()
+
+        btn.Name = "Button1"
+        btn.Text = "OK"
+        btn.Location = New Point(20, 20)
+
+        Me.Controls.Add(btn)
+
+        AddHandler btn.Click, AddressOf Button1_Click
+
+    End Sub
+
+    Private Sub Button1_Click(
+        sender As Object,
+        e As EventArgs
+    )
+
+        MessageBox.Show("Hello!")
+
+    End Sub
+
+End Class
 ```
 
 Available themes:
@@ -31,45 +67,3 @@ Available themes:
 | TextBox | Themed text input fields |
 | Theme | Changes the overall UI appearance |
 
-## 3. Apply Styles to Objects
-
-You can apply the selected theme to your form and its child controls.
-
-```vb
-RetroTheme.Apply(Me)
-```
-
-## 4. Example – Windows 7 Interface
-
-```vb
-Imports RetroForms
-
-Public Class Form1
-
-    Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-
-        RetroTheme.Current = RetroTheme.Style.Windows7
-        RetroTheme.Apply(Me)
-
-    End Sub
-
-End Class
-```
-
-## 5. Customize UI Objects
-
-```vb
-Button1.Text = "OK"
-
-Label1.Text = "Welcome to RetroForms"
-
-GroupBox1.Text = "Settings"
-
-Panel1.BackColor = Color.White
-
-ProgressBar1.Value = 50
-
-TextBox1.Text = "Enter text here"
-```
-
-**Note:** Custom visual appearances depend on the RetroForms controls and the selected theme. Standard Windows Forms controls may retain some native styling.
