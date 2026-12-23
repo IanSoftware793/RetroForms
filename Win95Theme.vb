@@ -1,7 +1,7 @@
 ﻿Imports System.Drawing
 Imports System.Windows.Forms
 
-Public Class Win31Theme
+Public Class Win95Theme
 
     Public Shared ReadOnly Background As Color =
         Color.FromArgb(192, 192, 192)
