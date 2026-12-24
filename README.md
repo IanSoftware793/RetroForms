@@ -70,5 +70,5 @@ Available themes:
 
 If Style of Form Exist, Copy and paste this code:
 ```vb
-    Inherits WinXPForm
+    Inherits WinOSForm
 ```
