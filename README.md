@@ -1,6 +1,6 @@
 <img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/28db96bd-050f-46fd-ac41-50a8762b1c99" />
 
-A collection of classic Windows Forms controls inspired by Windows 3.1, Windows 95, Windows 98, Windows 2000, Windows ME and Windows XP.
+A collection of classic Windows Forms controls inspired by Windows 3.1, Windows 95, Windows 98, Windows 2000, Windows ME, Windows XP, Windows Vista and Windows 7.
 
 ## Setup – Applying Styles to UI Objects
 
@@ -51,6 +51,7 @@ End Class
 
 Available themes:
 - Windows 95
+- Windows 98
 - Windows 2000
 - Windows 7
 - Windows Vista
