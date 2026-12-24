@@ -68,3 +68,7 @@ Available themes:
 | TextBox | Themed text input fields |
 | Theme | Changes the overall UI appearance |
 
+If Style of Form Exist, Copy and paste this code:
+```vb
+    Inherits WinXPForm
+```
