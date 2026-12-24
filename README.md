@@ -53,6 +53,7 @@ Available themes:
 - Windows 95
 - Windows 98
 - Windows 2000
+- Windows XP
 - Windows 7
 - Windows Vista
 
