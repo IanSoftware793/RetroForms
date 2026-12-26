@@ -1,500 +1,274 @@
 
+Imports System
 Imports System.Drawing
 Imports System.Windows.Forms
-Imports System.Drawing.Drawing2D
 
 Public Class Win95Form
     Inherits Form
 
-    ' ==========================================
-    ' WINDOWS 95 CONTROLS
-    ' ==========================================
-
     Private ReadOnly titleBar As New Panel()
-    Private ReadOnly titleText As New Label()
     Private ReadOnly appIcon As New PictureBox()
+    Private ReadOnly titleLabel As New Label()
 
     Private ReadOnly btnMin As New Win95Button()
     Private ReadOnly btnMax As New Win95Button()
     Private ReadOnly btnClose As New Win95Button()
 
-    Private ReadOnly sysMenu As New ContextMenuStrip()
+    Private ReadOnly systemMenu As New ContextMenuStrip()
 
-    ' ==========================================
-    ' WINDOW VARIABLES
-    ' ==========================================
-
+    Private normalBounds As Rectangle
+    Private maximized As Boolean = False
     Private dragging As Boolean = False
     Private dragOffset As Point
-
-    Private oldBounds As Rectangle
-    Private isMaximized As Boolean = False
-
-    Private activeTitleColor As Color = Color.Navy
-    Private inactiveTitleColor As Color = Color.Gray
-
-    Private Const BorderSize As Integer = 4
-    Private Const TitleBarHeight As Integer = 19
     Public Event IconChanged(sender As Object, e As EventArgs)
-
-    ' ==========================================
-    ' CONSTRUCTOR
-    ' ==========================================
 
     Public Sub New()
 
+        MyBase.New()
+
+        ' Remove the original Windows title bar.
+        Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None
         Me.FormBorderStyle = FormBorderStyle.None
+        Me.ControlBox = False
+        Me.MaximizeBox = False
+        Me.MinimizeBox = False
+        Me.Text = "Windows 95 Application"
+
         Me.BackColor = Win95Theme.Background
         Me.Font = Win95Theme.DefaultFont
-
-        Me.Size = New Size(640, 480)
-        Me.MinimumSize = New Size(200, 100)
-
+        Me.Size = New Size(800, 500)
+        Me.MinimumSize = New Size(300, 200)
         Me.StartPosition = FormStartPosition.CenterScreen
         Me.DoubleBuffered = True
-        Me.KeyPreview = True
 
-        InitializeTitleBar()
-        InitializeIcon()
-        InitializeTitle()
-        InitializeButtons()
-        InitializeSystemMenu()
-        InitializeEvents()
-
-        UpdateTitle(Me, EventArgs.Empty)
-        UpdateIcon(Me, EventArgs.Empty)
+        CreateTitleBar()
+        CreateSystemMenu()
+        ConnectEvents()
 
     End Sub
 
-    ' ==========================================
-    ' TITLE BAR
-    ' ==========================================
+    Private Sub CreateTitleBar()
 
-    Private Sub InitializeTitleBar()
-
-        With titleBar
-
-            .BackColor = activeTitleColor
-
-            .Location = New Point(
-                BorderSize,
-                BorderSize)
-
-            .Size = New Size(
-                Me.ClientSize.Width - (BorderSize * 2),
-                TitleBarHeight)
-
-            .Anchor = AnchorStyles.Top Or
-                      AnchorStyles.Left Or
-                      AnchorStyles.Right
-
-        End With
+        titleBar.Dock = DockStyle.Top
+        titleBar.Height = 22
+        titleBar.BackColor = Color.Navy
 
         Me.Controls.Add(titleBar)
 
-    End Sub
-
-    ' ==========================================
-    ' APPLICATION ICON
-    ' ==========================================
-
-    Private Sub InitializeIcon()
-
-        With appIcon
-
-            .Location = New Point(2, 1)
-            .Size = New Size(16, 16)
-
-            .SizeMode = PictureBoxSizeMode.StretchImage
-
-            .BackColor = activeTitleColor
-
-            .Anchor = AnchorStyles.Top Or
-                      AnchorStyles.Left
-
-        End With
+        ' Application icon
+        appIcon.Location = New Point(3, 3)
+        appIcon.Size = New Size(16, 16)
+        appIcon.SizeMode = PictureBoxSizeMode.StretchImage
+        appIcon.Anchor = AnchorStyles.Top Or AnchorStyles.Left
 
         titleBar.Controls.Add(appIcon)
 
-    End Sub
+        ' Title
+        titleLabel.Location = New Point(23, 2)
+        titleLabel.Size = New Size(100, 18)
+        titleLabel.Anchor = AnchorStyles.Top Or
+                            AnchorStyles.Left Or
+                            AnchorStyles.Right
 
-    ' ==========================================
-    ' WINDOW TITLE
-    ' ==========================================
+        titleLabel.Text = Me.Text
+        titleLabel.ForeColor = Color.White
+        titleLabel.BackColor = Color.Transparent
+        titleLabel.Font = New Font("Tahoma", 8.25F, FontStyle.Bold)
+        titleLabel.TextAlign = ContentAlignment.MiddleLeft
+        titleLabel.AutoEllipsis = True
 
-    Private Sub InitializeTitle()
+        titleBar.Controls.Add(titleLabel)
 
-        With titleText
+        ' Buttons
+        ConfigureButton(btnMin, "0")
+        ConfigureButton(btnMax, "1")
+        ConfigureButton(btnClose, "r")
 
-            .Location = New Point(21, 0)
+        btnClose.Location = New Point(titleBar.ClientSize.Width - 21, 3)
+        btnMax.Location = New Point(titleBar.ClientSize.Width - 41, 3)
+        btnMin.Location = New Point(titleBar.ClientSize.Width - 61, 3)
 
-            .Size = New Size(
-                titleBar.Width - 94,
-                TitleBarHeight)
-
-            .Text = Me.Text
-
-            .ForeColor = Color.White
-            .BackColor = activeTitleColor
-
-            .Font = New Font(
-                "Microsoft Sans Serif",
-                8.25F,
-                FontStyle.Bold)
-
-            .TextAlign = ContentAlignment.MiddleLeft
-            .AutoEllipsis = True
-
-            .Anchor = AnchorStyles.Top Or
-                      AnchorStyles.Left Or
-                      AnchorStyles.Right
-
-        End With
-
-        titleBar.Controls.Add(titleText)
-
-    End Sub
-
-    ' ==========================================
-    ' WINDOW BUTTONS
-    ' ==========================================
-
-    Private Sub InitializeButtons()
-
-        SetupButton(btnMin, "0")
-        SetupButton(btnMax, "1")
-        SetupButton(btnClose, "r")
-
-        ' Minimize
-        With btnMin
-
-            .Size = New Size(19, 15)
-
-            .Location = New Point(
-                titleBar.Width - 65,
-                2)
-
-            .Anchor = AnchorStyles.Top Or
-                      AnchorStyles.Right
-
-        End With
-
-        ' Maximize
-        With btnMax
-
-            .Size = New Size(19, 15)
-
-            .Location = New Point(
-                titleBar.Width - 44,
-                2)
-
-            .Anchor = AnchorStyles.Top Or
-                      AnchorStyles.Right
-
-        End With
-
-        ' Close
-        With btnClose
-
-            .Size = New Size(19, 15)
-
-            .Location = New Point(
-                titleBar.Width - 21,
-                2)
-
-            .Anchor = AnchorStyles.Top Or
-                      AnchorStyles.Right
-
-        End With
+        btnClose.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnMax.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnMin.Anchor = AnchorStyles.Top Or AnchorStyles.Right
 
         titleBar.Controls.Add(btnMin)
         titleBar.Controls.Add(btnMax)
         titleBar.Controls.Add(btnClose)
 
-    End Sub
+        ' Automatically adjust title width when buttons move.
+        AddHandler titleBar.Resize, AddressOf TitleBarResized
 
-    ' ==========================================
-    ' BUTTON CONFIGURATION
-    ' ==========================================
-
-    Private Sub SetupButton(
-        btn As Win95Button,
-        symbol As String)
-
-        With btn
-
-            .Text = symbol
-
-            .Size = New Size(19, 15)
-
-            .BackColor = Win95Theme.Background
-            .ForeColor = Color.Black
-
-            .Font = New Font("Marlett", 8.25F)
-
-            .TabStop = False
-
-            .Margin = Padding.Empty
-
-            .Anchor = AnchorStyles.Top Or
-                      AnchorStyles.Right
-
-        End With
+        titleBar.BringToFront()
 
     End Sub
 
-    ' ==========================================
-    ' SYSTEM MENU
-    ' ==========================================
+    Private Sub ConfigureButton(btn As Win95Button, caption As String)
 
-    Private Sub InitializeSystemMenu()
-
-        sysMenu.Items.Add(
-            "Restore",
-            Nothing,
-            AddressOf MenuRestore)
-
-        sysMenu.Items.Add(
-            "Move",
-            Nothing,
-            AddressOf MenuMove)
-
-        sysMenu.Items.Add(
-            "Size",
-            Nothing,
-            AddressOf MenuSize)
-
-        sysMenu.Items.Add(
-            "Minimize",
-            Nothing,
-            AddressOf MenuMinimize)
-
-        sysMenu.Items.Add(
-            "Maximize",
-            Nothing,
-            AddressOf MenuMaximize)
-
-        sysMenu.Items.Add("-")
-
-        sysMenu.Items.Add(
-            "Close",
-            Nothing,
-            AddressOf MenuClose)
-
-        AddHandler appIcon.Click,
-            Sub(s, e)
-
-                sysMenu.Show(
-                    appIcon,
-                    New Point(0, appIcon.Height))
-
-            End Sub
-
-        AddHandler appIcon.DoubleClick,
-            Sub(s, e)
-
-                Me.Close()
-
-            End Sub
+        btn.Size = New Size(18, 16)
+        btn.Text = caption
+        btn.Font = New Font("Marlett", 8.0F)
+        btn.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btn.TabStop = False
 
     End Sub
 
-    ' ==========================================
-    ' SYSTEM MENU COMMANDS
-    ' ==========================================
+    Private Sub TitleBarResized(sender As Object, e As EventArgs)
 
-    Private Sub MenuRestore(sender As Object, e As EventArgs)
-
-        RestoreWindow()
+        titleLabel.Width = Math.Max(0, btnMin.Left - titleLabel.Left - 3)
 
     End Sub
 
-    Private Sub MenuMove(sender As Object, e As EventArgs)
+    Private Sub CreateSystemMenu()
 
-        If isMaximized Then Return
+        systemMenu.ShowImageMargin = False
 
-        Me.Activate()
+        systemMenu.Items.Add("Restore", Nothing, AddressOf RestoreWindow)
+        systemMenu.Items.Add("Move", Nothing, AddressOf MoveWindow)
+        systemMenu.Items.Add("Size", Nothing, AddressOf SizeWindow)
+        systemMenu.Items.Add("Minimize", Nothing, AddressOf MinimizeWindow)
+        systemMenu.Items.Add("Maximize", Nothing, AddressOf MaximizeWindow)
 
-        dragging = False
+        systemMenu.Items.Add(New ToolStripSeparator())
 
-        dragOffset = New Point(100, 12)
-
-        titleBar.Capture = True
-
-        dragging = True
-
-    End Sub
-
-    Private Sub MenuSize(sender As Object, e As EventArgs)
-
-        Me.Activate()
+        systemMenu.Items.Add("Close", Nothing, AddressOf CloseWindow)
 
     End Sub
 
-    Private Sub MenuMinimize(sender As Object, e As EventArgs)
+    Private Sub ConnectEvents()
+
+        AddHandler Me.TextChanged, AddressOf UpdateTitle
+        AddHandler Me.IconChanged, AddressOf UpdateIcon
+
+        AddHandler Me.Activated, AddressOf ActivateTitle
+        AddHandler Me.Deactivate, AddressOf DeactivateTitle
+
+        AddHandler btnMin.Click, AddressOf MinimizeWindow
+        AddHandler btnMax.Click, AddressOf ToggleMaximize
+        AddHandler btnClose.Click, AddressOf CloseWindow
+
+        AddHandler appIcon.MouseUp, AddressOf ShowSystemMenu
+
+        AddHandler titleBar.MouseDown, AddressOf StartDrag
+        AddHandler titleLabel.MouseDown, AddressOf StartDrag
+
+        AddHandler titleBar.MouseMove, AddressOf DragWindow
+        AddHandler titleLabel.MouseMove, AddressOf DragWindow
+
+        AddHandler titleBar.MouseUp, AddressOf StopDrag
+        AddHandler titleLabel.MouseUp, AddressOf StopDrag
+
+        AddHandler titleBar.DoubleClick, AddressOf ToggleMaximize
+        AddHandler titleLabel.DoubleClick, AddressOf ToggleMaximize
+
+    End Sub
+
+    Private Sub UpdateTitle(sender As Object, e As EventArgs)
+
+        titleLabel.Text = Me.Text
+
+    End Sub
+
+    Private Sub UpdateIcon(sender As Object, e As EventArgs)
+
+        If appIcon.Image IsNot Nothing Then
+            appIcon.Image.Dispose()
+            appIcon.Image = Nothing
+        End If
+
+        If Me.Icon IsNot Nothing Then
+            appIcon.Image = Me.Icon.ToBitmap()
+        End If
+
+    End Sub
+
+    Private Sub ShowSystemMenu(sender As Object, e As MouseEventArgs)
+
+        If e.Button <> MouseButtons.Left Then Return
+
+        systemMenu.Show(titleBar, New Point(appIcon.Left, appIcon.Bottom))
+
+    End Sub
+
+    Private Sub MinimizeWindow(sender As Object, e As EventArgs)
 
         Me.WindowState = FormWindowState.Minimized
 
     End Sub
 
-    Private Sub MenuMaximize(sender As Object, e As EventArgs)
+    Private Sub MaximizeWindow(sender As Object, e As EventArgs)
 
-        If Not isMaximized Then
+        If maximized Then Return
 
-            ToggleMaximize(sender, e)
+        normalBounds = Me.Bounds
+        maximized = True
 
+        Me.Bounds = Screen.FromControl(Me).WorkingArea
+        btnMax.Text = "2"
+
+    End Sub
+
+    Private Sub RestoreWindow(sender As Object, e As EventArgs)
+
+        If Not maximized Then Return
+
+        maximized = False
+        Me.Bounds = normalBounds
+        btnMax.Text = "1"
+
+    End Sub
+
+    Private Sub ToggleMaximize(sender As Object, e As EventArgs)
+
+        If maximized Then
+            RestoreWindow(sender, e)
+        Else
+            MaximizeWindow(sender, e)
         End If
 
     End Sub
 
-    Private Sub MenuClose(sender As Object, e As EventArgs)
+    Private Sub MoveWindow(sender As Object, e As EventArgs)
+
+        If maximized Then Return
+
+        dragging = True
+        dragOffset = New Point(
+            Cursor.Position.X - Me.Left,
+            Cursor.Position.Y - Me.Top)
+
+    End Sub
+
+    Private Sub SizeWindow(sender As Object, e As EventArgs)
+
+        MessageBox.Show(
+            "Resize the window by dragging its edges.",
+            "Windows 95",
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Information)
+
+    End Sub
+
+    Private Sub CloseWindow(sender As Object, e As EventArgs)
 
         Me.Close()
 
     End Sub
 
-    ' ==========================================
-    ' EVENTS
-    ' ==========================================
-
-    Private Sub InitializeEvents()
-
-        AddHandler btnMin.Click,
-            Sub(s, e)
-
-                Me.WindowState = FormWindowState.Minimized
-
-            End Sub
-
-        AddHandler btnMax.Click,
-            AddressOf ToggleMaximize
-
-        AddHandler btnClose.Click,
-            Sub(s, e)
-
-                Me.Close()
-
-            End Sub
-
-        AddHandler Me.TextChanged,
-            AddressOf UpdateTitle
-
-        AddHandler Me.IconChanged,
-            AddressOf UpdateIcon
-
-        AddHandler titleBar.MouseDown,
-            AddressOf StartDrag
-
-        AddHandler titleText.MouseDown,
-            AddressOf StartDrag
-
-        AddHandler titleBar.MouseMove,
-            AddressOf MoveForm
-
-        AddHandler titleText.MouseMove,
-            AddressOf MoveForm
-
-        AddHandler titleBar.MouseUp,
-            AddressOf StopDrag
-
-        AddHandler titleText.MouseUp,
-            AddressOf StopDrag
-
-        AddHandler titleBar.DoubleClick,
-            AddressOf ToggleMaximize
-
-        AddHandler titleText.DoubleClick,
-            AddressOf ToggleMaximize
-
-        AddHandler Me.Resize,
-            AddressOf WindowResize
-
-    End Sub
-
-    ' ==========================================
-    ' AUTOMATIC ANCHOR LAYOUT
-    ' ==========================================
-
-    Private Sub WindowResize(sender As Object, e As EventArgs)
-
-        If Me.WindowState = FormWindowState.Minimized Then
-            Return
-        End If
-
-        titleBar.Width = Me.ClientSize.Width - (BorderSize * 2)
-
-        titleText.Width = titleBar.Width - 94
-
-        btnMin.Location = New Point(
-            titleBar.Width - 65,
-            2)
-
-        btnMax.Location = New Point(
-            titleBar.Width - 44,
-            2)
-
-        btnClose.Location = New Point(
-            titleBar.Width - 21,
-            2)
-
-        titleBar.Invalidate()
-
-    End Sub
-
-    ' ==========================================
-    ' UPDATE TITLE
-    ' ==========================================
-
-    Private Sub UpdateTitle(sender As Object, e As EventArgs)
-
-        titleText.Text = Me.Text
-
-    End Sub
-
-    ' ==========================================
-    ' UPDATE ICON
-    ' ==========================================
-
-    Private Sub UpdateIcon(sender As Object, e As EventArgs)
-
-        If appIcon.Image IsNot Nothing Then
-
-            appIcon.Image.Dispose()
-            appIcon.Image = Nothing
-
-        End If
-
-        If Me.Icon IsNot Nothing Then
-
-            appIcon.Image = Me.Icon.ToBitmap()
-
-        End If
-
-    End Sub
-
-    ' ==========================================
-    ' WINDOW DRAGGING
-    ' ==========================================
-
     Private Sub StartDrag(sender As Object, e As MouseEventArgs)
 
-        If e.Button <> MouseButtons.Left Then Return
-        If isMaximized Then Return
+        If e.Button <> MouseButtons.Left OrElse maximized Then Return
 
         dragging = True
-
         dragOffset = New Point(
             Cursor.Position.X - Me.Left,
             Cursor.Position.Y - Me.Top)
 
-        DirectCast(sender, Control).Capture = True
-
     End Sub
 
-    Private Sub MoveForm(sender As Object, e As MouseEventArgs)
+    Private Sub DragWindow(sender As Object, e As MouseEventArgs)
 
         If Not dragging Then Return
-        If isMaximized Then Return
 
         Me.Location = New Point(
             Cursor.Position.X - dragOffset.X,
@@ -506,87 +280,19 @@ Public Class Win95Form
 
         dragging = False
 
-        DirectCast(sender, Control).Capture = False
+    End Sub
+
+    Private Sub ActivateTitle(sender As Object, e As EventArgs)
+
+        titleBar.BackColor = Color.Navy
 
     End Sub
 
-    ' ==========================================
-    ' MAXIMIZE
-    ' ==========================================
+    Private Sub DeactivateTitle(sender As Object, e As EventArgs)
 
-    Private Sub ToggleMaximize(sender As Object, e As EventArgs)
-
-        If isMaximized Then
-
-            RestoreWindow()
-
-        Else
-
-            oldBounds = Me.Bounds
-
-            isMaximized = True
-
-            Me.Bounds = Screen.FromControl(Me).WorkingArea
-
-            btnMax.Text = "2"
-
-        End If
+        titleBar.BackColor = Color.Gray
 
     End Sub
-
-    ' ==========================================
-    ' RESTORE
-    ' ==========================================
-
-    Private Sub RestoreWindow()
-
-        If Not isMaximized Then Return
-
-        isMaximized = False
-
-        Me.Bounds = oldBounds
-
-        btnMax.Text = "1"
-
-    End Sub
-
-    ' ==========================================
-    ' ACTIVE TITLE BAR
-    ' ==========================================
-
-    Protected Overrides Sub OnActivated(e As EventArgs)
-
-        MyBase.OnActivated(e)
-
-        titleBar.BackColor = activeTitleColor
-        titleText.BackColor = activeTitleColor
-
-        titleText.ForeColor = Color.White
-
-        appIcon.BackColor = activeTitleColor
-
-    End Sub
-
-    ' ==========================================
-    ' INACTIVE TITLE BAR
-    ' ==========================================
-
-    Protected Overrides Sub OnDeactivate(e As EventArgs)
-
-        MyBase.OnDeactivate(e)
-
-        titleBar.BackColor = inactiveTitleColor
-        titleText.BackColor = inactiveTitleColor
-
-        titleText.ForeColor = Color.Silver
-
-        appIcon.BackColor = inactiveTitleColor
-
-    End Sub
-
-    ' ==========================================
-    ' WINDOWS 95 WINDOW BORDER
-    ' ==========================================
 
     Protected Overrides Sub OnPaint(e As PaintEventArgs)
 
@@ -594,28 +300,20 @@ Public Class Win95Form
 
         ControlPaint.DrawBorder3D(
             e.Graphics,
-            Me.ClientRectangle,
-            Border3DStyle.Raised)
+            ClientRectangle,
+            Border3DStyle.RaisedOuter)
 
     End Sub
-
-    ' ==========================================
-    ' CLEANUP
-    ' ==========================================
 
     Protected Overrides Sub Dispose(disposing As Boolean)
 
         If disposing Then
+            systemMenu.Dispose()
 
             If appIcon.Image IsNot Nothing Then
-
                 appIcon.Image.Dispose()
                 appIcon.Image = Nothing
-
             End If
-
-            sysMenu.Dispose()
-
         End If
 
         MyBase.Dispose(disposing)
